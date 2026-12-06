@@ -36,6 +36,13 @@ if (!buf.subarray(0, 8).equals(PNG_SIGNATURE)) {
   throw new Error("entry.png is not a PNG file");
 }
 
+// The first chunk of a well-formed PNG is always IHDR (bytes 12-15).
+// Without this check the width/height reads below could silently
+// parse the wrong chunk of a malformed file.
+if (buf.length < 24 || buf.subarray(12, 16).toString("ascii") !== "IHDR") {
+  throw new Error("entry.png has no IHDR chunk");
+}
+
 if (buf.length > MAX_BYTES) {
   console.error(
     `warn: entry.png is ${buf.length} bytes, over the 1 MiB gate`,
